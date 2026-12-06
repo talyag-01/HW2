@@ -4,6 +4,7 @@ import java.io.BufferedReader;
 import java.io.FileReader;
 import java.io.IOException;
 import java.util.Locale;
+import java.io.File;
 
 public class BigramModel {
     public static final int MAX_VOCABULARY_SIZE = 14500;
@@ -81,7 +82,8 @@ public class BigramModel {
      * @post: mBigramCounts = prev(mBigramCounts)
      */
     public String[] buildVocabularyIndex(String fileName) throws IOException { // Question 1
-        BufferedReader reader = new BufferedReader(new FileReader(fileName));
+        File inputFile = new File(fileName);
+        BufferedReader reader = new BufferedReader(new FileReader(inputFile));
         String line;
         int count = 0;
         String[] vocabulary = new String[MAX_VOCABULARY_SIZE];
@@ -110,8 +112,27 @@ public class BigramModel {
      * @post: mBigramCounts = prev(mBigramCounts)
      */
     public int[][] buildCountsArray(String fileName, String[] vocabulary) throws IOException { // Question 2
-        // TODO: implement
-        return null;
+        if (vocabulary == null) {
+            return null;
+        }
+        File inputFile = new File(fileName);
+        BufferedReader reader = new BufferedReader(new FileReader(inputFile));
+        int[][] counts = new int[vocabulary.length][vocabulary.length];
+        String line;
+        while ((line = reader.readLine()) != null) {
+            String[] tokens = line.split("\\s+");
+            int prevIndex = ELEMENT_NOT_FOUND;
+            for (String token : tokens) {
+                String normalizedWord = normalizeWord(token);
+                int currIndex = (normalizedWord != null) ? findIndex(vocabulary, normalizedWord) : ELEMENT_NOT_FOUND;
+                if (prevIndex != ELEMENT_NOT_FOUND && currIndex != ELEMENT_NOT_FOUND) {
+                        counts[prevIndex][currIndex]++;
+                }
+                prevIndex = currIndex;
+            }
+        }
+        reader.close();
+        return counts;
     }
 
     /*
